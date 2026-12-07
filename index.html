@@ -1499,21 +1499,55 @@ function updateDashboard(){
    MACHINES
 ========================================================= */
 
-const MACHINE_PRESENTATION = [
-    { name:"PRESTIGE", code:"MACHINE 1", photo:"https://images.pexels.com/photos/37062650/pexels-photo-37062650.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"Photographie réelle de cabosses de cacao mûres sur un cacaoyer", category:"CABOSSES MÛRES" },
-    { name:"PRIVILEGE", code:"MACHINE 2", photo:"https://images.pexels.com/photos/31550612/pexels-photo-31550612.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"Photographie réelle de cabosse de cacao ouverte et fèves blanches", category:"FÈVES FRAÎCHES" },
-    { name:"CACAO VIP", code:"MACHINE 3", photo:"https://images.pexels.com/photos/6261691/pexels-photo-6261691.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"Photographie réelle de morceaux de chocolat noir et poudre de cacao", category:"CACAO & CHOCOLAT" },
-    { name:"CHOCOLATEE", code:"MACHINE 4", photo:"https://images.pexels.com/photos/4113302/pexels-photo-4113302.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"Photographie réelle de morceaux de chocolat noir et blanc", category:"CHOCOLATS" },
-    { name:"PREMIUM QUALITY", code:"MACHINE 5", photo:"https://images.pexels.com/photos/4113294/pexels-photo-4113294.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"Photographie réelle de tablettes de chocolat noir", category:"TABLETTES PREMIUM" },
-    { name:"CACAO VERT", code:"MACHINE A1", photo:"https://images.pexels.com/photos/14436364/pexels-photo-14436364.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"Photographie réelle de cabosses de cacao vertes sur un arbre", category:"CABOSSES VERTES" },
-    { name:"CACAO ORANGE", code:"MACHINE A2", photo:"https://images.pexels.com/photos/7450070/pexels-photo-7450070.jpeg?auto=compress&cs=tinysrgb&w=1200", alt:"Photographie réelle de cabosses de cacao mûres sur un cacaoyer", category:"CABOSSES ORANGE" },
-    { name:"CACAO MOYE", code:"MACHINE A3", photo:"https://www.desapega.nl/cdn/shop/articles/svkqnxtb49waxyo1qcyy_3a3e942d-e77f-409c-983c-28b6b4261d54.webp?v=1774945948&width=1100", alt:"Photographie réelle de poudre de cacao et fèves", category:"CACAO EN POUDRE" }
-];
+/* Présentation des nouvelles machines par prix.
+   Les prix et gains réels restent lus depuis la table Supabase "machines". */
+const MACHINE_PRESENTATION_BY_PRICE = {
+    12000: {
+        name:"PRESTIGE", code:"MACHINE 1",
+        photo:"https://images.pexels.com/photos/37062650/pexels-photo-37062650.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        alt:"Photographie de cabosses de cacao mûres sur un cacaoyer", category:"CABOSSES MÛRES"
+    },
+    18000: {
+        name:"PRIVILEGE", code:"MACHINE 2",
+        photo:"https://images.pexels.com/photos/31550612/pexels-photo-31550612.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        alt:"Photographie de cabosse de cacao ouverte et fèves blanches", category:"FÈVES FRAÎCHES"
+    },
+    25000: {
+        name:"CACAO VIP", code:"MACHINE 3",
+        photo:"https://images.pexels.com/photos/6261691/pexels-photo-6261691.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        alt:"Photographie de morceaux de chocolat noir et poudre de cacao", category:"CACAO & CHOCOLAT"
+    },
+    35000: {
+        name:"CHOCOLATEE", code:"MACHINE 4",
+        photo:"https://images.pexels.com/photos/4113302/pexels-photo-4113302.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        alt:"Photographie de morceaux de chocolat noir et blanc", category:"CHOCOLATS"
+    },
+    50000: {
+        name:"PREMIUM QUALITY", code:"MACHINE 5",
+        photo:"https://images.pexels.com/photos/4113294/pexels-photo-4113294.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        alt:"Photographie de tablettes de chocolat noir", category:"TABLETTES PREMIUM"
+    },
+    8000: {
+        name:"CACAO MOYE", code:"MACHINE A3",
+        photo:"https://www.desapega.nl/cdn/shop/articles/svkqnxtb49waxyo1qcyy_3a3e942d-e77f-409c-983c-28b6b4261d54.webp?v=1774945948&width=1100",
+        alt:"Photographie de poudre de cacao et fèves", category:"CACAO EN POUDRE"
+    },
+    100000: {
+        name:"CACAO PREMIUM 100", code:"MACHINE 100 000",
+        photo:"https://images.pexels.com/photos/6261691/pexels-photo-6261691.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        alt:"Photographie de chocolat noir et de cacao", category:"GAMME PREMIUM"
+    },
+    150000: {
+        name:"CACAO EXCELLENCE 150", code:"MACHINE 150 000",
+        photo:"https://images.pexels.com/photos/4113294/pexels-photo-4113294.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        alt:"Photographie de tablettes de chocolat noir", category:"GAMME EXCELLENCE"
+    }
+};
 
 function machinePresentation(machine){
-    const index = machines.findIndex(item => Number(item.id) === Number(machine.id));
-    return MACHINE_PRESENTATION[index] || {
-        name: machine.name,
+    const price = Number(machine.price);
+    return MACHINE_PRESENTATION_BY_PRICE[price] || {
+        name: machine.name || "MACHINE CACAO",
         code: "MACHINE",
         photo: "",
         alt: "Photographie de cacao non disponible",
@@ -1543,7 +1577,11 @@ async function loadMachines(){
 
     }
 
-    machines = data || [];
+    // Les offres A1 (3 500) et A2 (5 000) ne sont plus proposées aux nouveaux dépôts.
+    // Les anciennes machines déjà détenues et leurs historiques ne sont pas supprimés.
+    machines = (data || []).filter(machine =>
+        ![3500, 5000].includes(Number(machine.price))
+    );
 
     const container =
         document.getElementById("machinesContainer");
